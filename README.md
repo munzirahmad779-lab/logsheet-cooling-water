@@ -15,9 +15,11 @@ Tanpa dependensi luar sama sekali. Cukup buka `index.html` di browser, atau saji
 
 ## Kolom yang dicatat
 
-Tanggal, Hari (otomatis dari tanggal), Waktu (08.00, 12.00, 16.00, atau jam lain), T Inlet CW, T Outlet CW, T Inlet CCW, T Outlet CCW, Flow Rate (m3/jam), Pressure Air Laut (MPa), Beban (MW), Pressure Air Demin (MPa), dan Catatan opsional. Urutan isian mengikuti tabel kertas: Flow Rate, Pressure Air Laut, Beban, lalu Pressure Air Demin.
+Tanggal, Hari (otomatis dari tanggal), Waktu (08.00, 12.00, 16.00, atau jam lain), T Inlet CW, T Outlet CW, T Inlet CCW, T Outlet CCW, Flow Rate (m3/jam), Pressure Air Laut (MPa), Pressure Inlet Air Laut (MPa), Pressure Outlet Air Laut (MPa), Beban (MW), Pressure Air Demin (MPa), Pressure Inlet Air Demin (MPa), Pressure Outlet Air Demin (MPa), dan Catatan opsional. Urutan isian mengikuti pengelompokan tabel kertas: Flow Rate, kelompok Pressure Air Laut, Beban, lalu kelompok Pressure Air Demin. Empat kolom inlet/outlet bersifat opsional pada formulir; kosong berarti tampil tanda strip.
 
-Kedua kolom pressure adalah nilai tunggal dalam MPa: tidak ada lagi pasangan inlet/outlet, tidak ada aturan arah tekanan, dan tidak ada kolom hitungan ΔP. Keduanya hanya diperiksa terhadap rentang normal pada panel Pengaturan.
+Tabel Rekap Entri diawali kolom **No**, yaitu nomor urut tampil yang dihitung saat tabel ditampilkan mengikuti urutan baris, bukan data yang disimpan. Karena itu nomor selalu rapat kembali sesudah ada entri yang dihapus, dan kolom ini tidak ikut pada ekspor CSV maupun grafik.
+
+Keenam kolom pressure semuanya dalam MPa: tidak ada aturan arah tekanan (outlet yang lebih tinggi dari inlet tidak ditandai merah) dan tidak ada kolom hitungan ΔP. Keenamnya hanya diperiksa terhadap rentang normal pada panel Pengaturan. Kolom inlet/outlet adalah kolom baru dengan kunci data baru: untuk entri yang tersimpan dari versi sebelumnya, kolom ini mulai kosong (tampil tanda strip) dan dapat diisi lewat tombol Edit.
 
 Kolom hitungan otomatis:
 
@@ -39,14 +41,14 @@ Status **Janggal** (merah) bila salah satu terpenuhi:
 
 Status **Perlu cek** (kuning) bila:
 
-- Nilai berada di luar rentang normal pada panel Pengaturan. Nilai bawaan: suhu 15 s.d. 60 °C, flow 0 s.d. 5000 m3/jam, pressure 0 s.d. 2 MPa (berlaku untuk kedua kolom tekanan: Pressure Air Laut dan Pressure Air Demin), beban 0 s.d. 500 MW.
+- Nilai berada di luar rentang normal pada panel Pengaturan. Nilai bawaan: suhu 15 s.d. 60 °C, flow 0 s.d. 5000 m3/jam, pressure 0 s.d. 2 MPa (berlaku untuk keenam kolom pressure), beban 0 s.d. 500 MW.
 - Suhu atau ΔT berubah lebih dari ambang lonjakan (bawaan 8 °C) dibanding bacaan sebelumnya pada hari yang sama.
 
 Setiap entri bermasalah menampilkan alasannya dengan bahasa sederhana di kolom Status. Jumlah entri janggal dan perlu cek diringkas di bagian atas halaman.
 
 ## Data contoh
 
-Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Desember 2026). Sebagian contoh memang sengaja dibuat janggal atau melonjak supaya pemeriksa terlihat bekerja: satu entri dengan T Outlet CW lebih rendah dari inlet, satu entri dengan T Outlet CCW lebih rendah dari inlet, dan satu entri dengan lonjakan suhu. Nilai pressure contoh berada pada skala MPa (sekitar 0,3 s.d. 0,45). Data contoh adalah data rekaan untuk uji coba, bukan data operasional. Gunakan tombol **Hapus semua data** untuk membersihkannya sebelum mulai mencatat data sungguhan.
+Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Desember 2026). Sebagian contoh memang sengaja dibuat janggal atau melonjak supaya pemeriksa terlihat bekerja: satu entri dengan T Outlet CW lebih rendah dari inlet, satu entri dengan T Outlet CCW lebih rendah dari inlet, dan satu entri dengan lonjakan suhu. Nilai pressure contoh berada pada skala MPa (sekitar 0,25 s.d. 0,45), dengan outlet sedikit di bawah inlet. Data contoh adalah data rekaan untuk uji coba, bukan data operasional. Gunakan tombol **Hapus semua data** untuk membersihkannya sebelum mulai mencatat data sungguhan.
 
 ## Ekspor dan cetak
 
@@ -58,4 +60,4 @@ Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Dese
 - Satu tanggal dan jam yang sama hanya boleh berisi satu entri. Untuk memperbaiki, gunakan tombol Edit pada entri tersebut.
 - Data hanya tersimpan di browser dan perangkat yang sama. Ekspor CSV secara berkala sebagai cadangan.
 - Rentang normal dan ambang lonjakan dapat diubah di panel Pengaturan dan ikut tersimpan di browser.
-- Entri lama yang tersimpan dari versi pasangan tekanan (inlet/outlet, satuan bar) dimigrasikan otomatis saat halaman dimuat: nilai tunggal Pressure Air Laut diisi dari nilai Pressure Inlet Air Laut lama, dan nilai Pressure Air Demin diisi dari nilai Pressure Inlet Air Demin lama. Hasil migrasi itu yang tampil di tabel, di formulir Edit, dan di ekspor CSV. Kunci-kunci lama tidak dihapus dari data tersimpan, hanya tidak ditampilkan dan tidak diekspor lagi. Entri lama yang hanya memiliki nilai outlet (tanpa inlet) tampil kosong (tanda strip) pada kolom pressure barunya dan dapat diisi lewat tombol Edit. Rentang pressure lama (satuan bar) yang tersimpan di panel Pengaturan diabaikan dengan aman; rentang yang berlaku kini adalah rentang MPa untuk kedua kolom pressure.
+- Entri lama yang tersimpan dari versi pasangan tekanan (inlet/outlet, satuan bar) dimigrasikan otomatis saat halaman dimuat: nilai tunggal Pressure Air Laut diisi dari nilai Pressure Inlet Air Laut lama, dan nilai Pressure Air Demin diisi dari nilai Pressure Inlet Air Demin lama. Hasil migrasi itu yang tampil di tabel, di formulir Edit, dan di ekspor CSV. Kunci-kunci lama tidak dihapus dari data tersimpan, hanya tidak ditampilkan dan tidak diekspor lagi. Entri lama yang hanya memiliki nilai outlet (tanpa inlet) tampil kosong (tanda strip) pada kolom pressure barunya dan dapat diisi lewat tombol Edit. Rentang pressure lama (satuan bar) yang tersimpan di panel Pengaturan diabaikan dengan aman; rentang yang berlaku kini adalah rentang MPa untuk keenam kolom pressure. Kolom inlet/outlet MPa yang baru tidak pernah diisi dari kunci lama mana pun: nilai era bar yang masih tersimpan pada entri lama (misalnya Pressure Inlet Air Demin lama sebesar 5,7) tidak muncul di kolom baru; kolom itu mulai kosong untuk semua entri lama.

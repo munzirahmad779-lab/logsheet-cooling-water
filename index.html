@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logsheet Cooling Water</title>
-<link rel="stylesheet" href="styles.css?v=20261204-3">
+<link rel="stylesheet" href="styles.css?v=20261204-4">
 </head>
 <body>
 <header class="app-header">
@@ -72,12 +72,28 @@
           <input type="number" step="0.01" id="fPLaut" required>
         </label>
         <label class="field">
+          <span>Pressure Inlet Air Laut (MPa)</span>
+          <input type="number" step="0.01" id="fPInletLaut">
+        </label>
+        <label class="field">
+          <span>Pressure Outlet Air Laut (MPa)</span>
+          <input type="number" step="0.01" id="fPOutletLaut">
+        </label>
+        <label class="field">
           <span>Beban (MW)</span>
           <input type="number" step="0.1" id="fBeban" required>
         </label>
         <label class="field">
           <span>Pressure Air Demin (MPa)</span>
           <input type="number" step="0.01" id="fPDemin" required>
+        </label>
+        <label class="field">
+          <span>Pressure Inlet Air Demin (MPa)</span>
+          <input type="number" step="0.01" id="fPInletDemin">
+        </label>
+        <label class="field">
+          <span>Pressure Outlet Air Demin (MPa)</span>
+          <input type="number" step="0.01" id="fPOutletDemin">
         </label>
         <label class="field wide">
           <span>Catatan (opsional)</span>
@@ -111,11 +127,11 @@
       <table id="rekapTable">
         <thead>
           <tr>
-            <th class="stick stick-tanggal">Tanggal</th><th>Hari</th><th class="stick stick-waktu">Waktu</th>
+            <th>No</th><th class="stick stick-tanggal">Tanggal</th><th>Hari</th><th class="stick stick-waktu">Waktu</th>
             <th>T In CW</th><th>T Out CW</th><th class="col-derived">&Delta;T CW</th>
             <th>T In CCW</th><th>T Out CCW</th><th class="col-derived">&Delta;T CCW</th>
-            <th>Flow</th><th>P Air Laut</th>
-            <th>Beban</th><th>P Air Demin</th><th>Status</th><th>Aksi</th>
+            <th>Flow</th><th>P Air Laut</th><th>P In Laut</th><th>P Out Laut</th>
+            <th>Beban</th><th>P Air Demin</th><th>P In Demin</th><th>P Out Demin</th><th>Status</th><th>Aksi</th>
           </tr>
         </thead>
         <tbody id="rekapBody"></tbody>
@@ -140,8 +156,12 @@
           <option value="dtCCW">&Delta;T CCW</option>
           <option value="flow">Flow Rate</option>
           <option value="pLaut">Pressure Air Laut</option>
+          <option value="pInletLaut">Pressure Inlet Air Laut</option>
+          <option value="pOutletLaut">Pressure Outlet Air Laut</option>
           <option value="beban">Beban</option>
           <option value="pDemin">Pressure Air Demin</option>
+          <option value="pInletDemin">Pressure Inlet Air Demin</option>
+          <option value="pOutletDemin">Pressure Outlet Air Demin</option>
         </select>
       </label>
     </div>
@@ -178,6 +198,7 @@
     <ul class="rules">
       <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW. Air pendingin yang keluar seharusnya lebih panas.</li>
       <li><strong>Perlu cek (kuning):</strong> nilai berada di luar rentang normal pada Pengaturan, atau suhu dan &Delta;T berubah lebih dari ambang lonjakan dibanding bacaan sebelumnya pada hari yang sama.</li>
+      <li><strong>Pressure:</strong> ada enam kolom pressure (Pressure Air Laut, Pressure Inlet Air Laut, Pressure Outlet Air Laut, Pressure Air Demin, Pressure Inlet Air Demin, Pressure Outlet Air Demin), semuanya dalam MPa. Keenamnya hanya diperiksa terhadap rentang normal; tidak ada aturan arah untuk pressure, jadi outlet yang lebih tinggi dari inlet tidak ditandai merah.</li>
     </ul>
   </section>
 </main>
@@ -186,6 +207,6 @@
   <p>Data tersimpan hanya di browser ini (localStorage). Ekspor CSV secara berkala sebagai cadangan.</p>
 </footer>
 
-<script src="app.js?v=20261204-3"></script>
+<script src="app.js?v=20261204-4"></script>
 </body>
 </html>

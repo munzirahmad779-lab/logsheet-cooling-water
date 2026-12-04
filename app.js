@@ -9,8 +9,12 @@ var NUM_FIELDS = [
   { key: 'tOutCCW',label: 'T Outlet CCW',      unit: '°C' },
   { key: 'flow',   label: 'Flow Rate',               unit: 'm3/jam' },
   { key: 'pLaut',  label: 'Pressure Air Laut',       unit: 'MPa' },
+  { key: 'pInletLaut',  label: 'Pressure Inlet Air Laut',   unit: 'MPa' },
+  { key: 'pOutletLaut', label: 'Pressure Outlet Air Laut',  unit: 'MPa' },
   { key: 'beban',  label: 'Beban',                   unit: 'MW' },
-  { key: 'pDemin', label: 'Pressure Air Demin',      unit: 'MPa' }
+  { key: 'pDemin', label: 'Pressure Air Demin',      unit: 'MPa' },
+  { key: 'pInletDemin',  label: 'Pressure Inlet Air Demin',   unit: 'MPa' },
+  { key: 'pOutletDemin', label: 'Pressure Outlet Air Demin',  unit: 'MPa' }
 ];
 
 var TEMP_KEYS = ['tInCW', 'tOutCW', 'tInCCW', 'tOutCCW'];
@@ -24,8 +28,12 @@ function defaultSettings() {
       tOutCCW:{ min: 15, max: 60 },
       flow:   { min: 0,  max: 5000 },
       pLaut:  { min: 0,  max: 2 },
+      pInletLaut:  { min: 0,  max: 2 },
+      pOutletLaut: { min: 0,  max: 2 },
       beban:  { min: 0,  max: 500 },
-      pDemin: { min: 0,  max: 2 }
+      pDemin: { min: 0,  max: 2 },
+      pInletDemin:  { min: 0,  max: 2 },
+      pOutletDemin: { min: 0,  max: 2 }
     },
     jumpThreshold: 8,
     tampilkanKolomHitungan: false,
@@ -50,6 +58,11 @@ function computeDerived(e) {
  * dan Pressure Air Demin dari Pressure Inlet Air Demin lama.
  * Kunci lama TIDAK dihapus dari objek entri; ia hanya tidak ditampilkan
  * dan tidak diekspor lagi.
+ *
+ * Kolom inlet/outlet MPa yang baru (pInletLaut, pOutletLaut, pInletDemin,
+ * pOutletDemin) memakai kunci yang sama sekali baru dan TIDAK pernah diisi
+ * dari kunci lama mana pun: untuk entri lama kolom itu mulai kosong
+ * dan tampil sebagai tanda strip.
  */
 function migrateEntry(e) {
   var out = Object.assign({}, e);
@@ -109,6 +122,8 @@ function validateEntry(e, settings, prev) {
   NUM_FIELDS.forEach(function (f) {
     var r = settings.ranges[f.key];
     if (!r) return;
+    /* Kolom yang belum diisi (mis. kolom inlet/outlet baru pada entri lama) dilewati */
+    if (e[f.key] === null || e[f.key] === undefined || isNaN(e[f.key])) return;
     if (e[f.key] < r.min || e[f.key] > r.max) {
       reasonsWarn.push(f.label + ' bernilai ' + fmt(e[f.key]) + ' ' + f.unit + ', di luar rentang normal ' + fmt(r.min) + ' s.d. ' + fmt(r.max) + ' ' + f.unit + '.');
     }
@@ -158,20 +173,22 @@ function evaluateAll(entries, settings) {
 }
 
 function sampleEntries() {
-  function ent(id, tanggal, waktu, tInCW, tOutCW, tInCCW, tOutCCW, flow, pLaut, beban, pDemin, catatan) {
+  function ent(id, tanggal, waktu, tInCW, tOutCW, tInCCW, tOutCCW, flow, pLaut, pInletLaut, pOutletLaut, beban, pDemin, pInletDemin, pOutletDemin, catatan) {
     return { id: id, tanggal: tanggal, waktu: waktu, tInCW: tInCW, tOutCW: tOutCW,
-      tInCCW: tInCCW, tOutCCW: tOutCCW, flow: flow, pLaut: pLaut, beban: beban,
-      pDemin: pDemin, catatan: catatan };
+      tInCCW: tInCCW, tOutCCW: tOutCCW, flow: flow, pLaut: pLaut,
+      pInletLaut: pInletLaut, pOutletLaut: pOutletLaut, beban: beban,
+      pDemin: pDemin, pInletDemin: pInletDemin, pOutletDemin: pOutletDemin,
+      catatan: catatan };
   }
   var senin = '2026-11-30';
   var selasa = '2026-12-01';
   return [
-    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 0.44, 210, 0.36, 'Contoh: bacaan normal'),
-    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 0.42, 225, 0.34, 'Contoh: bacaan normal'),
-    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 0.45, 218, 0.37, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
-    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 36.0, 35.0, 1195, 0.38, 205, 0.30, 'Contoh: sengaja janggal, T Outlet CCW lebih rendah dari inlet'),
-    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 0.40, 240, 0.32, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
-    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 37.0, 1205, 0.44, 230, 0.36, 'Contoh: bacaan normal')
+    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 0.44, 0.44, 0.38, 210, 0.36, 0.36, 0.30, 'Contoh: bacaan normal'),
+    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 0.42, 0.42, 0.36, 225, 0.34, 0.34, 0.29, 'Contoh: bacaan normal'),
+    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 0.45, 0.45, 0.39, 218, 0.37, 0.37, 0.31, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
+    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 36.0, 35.0, 1195, 0.38, 0.38, 0.33, 205, 0.30, 0.30, 0.25, 'Contoh: sengaja janggal, T Outlet CCW lebih rendah dari inlet'),
+    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 0.40, 0.40, 0.35, 240, 0.32, 0.32, 0.27, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
+    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 37.0, 1205, 0.44, 0.44, 0.38, 230, 0.36, 0.36, 0.30, 'Contoh: bacaan normal')
   ];
 }
 
@@ -179,7 +196,8 @@ function entriesToCsv(entries, settings) {
   var evaluasi = evaluateAll(entries, settings);
   var header = ['Tanggal', 'Hari', 'Waktu', 'T Inlet CW (C)', 'T Outlet CW (C)', 'dT CW (C)',
     'T Inlet CCW (C)', 'T Outlet CCW (C)', 'dT CCW (C)', 'Flow Rate (m3/jam)',
-    'Pressure Air Laut (MPa)', 'Beban (MW)', 'Pressure Air Demin (MPa)',
+    'Pressure Air Laut (MPa)', 'Pressure Inlet Air Laut (MPa)', 'Pressure Outlet Air Laut (MPa)',
+    'Beban (MW)', 'Pressure Air Demin (MPa)', 'Pressure Inlet Air Demin (MPa)', 'Pressure Outlet Air Demin (MPa)',
     'Catatan', 'Status', 'Alasan'];
   function esc(v) {
     var s = String(v === null || v === undefined ? '' : v);
@@ -199,7 +217,8 @@ function entriesToCsv(entries, settings) {
     var row = [e.tanggal, hariDariTanggal(e.tanggal), e.waktu,
       fmt(e.tInCW), fmt(e.tOutCW), fmt(d.dtCW),
       fmt(e.tInCCW), fmt(e.tOutCCW), fmt(d.dtCCW),
-      fmt(e.flow), fmt(e.pLaut), fmt(e.beban), fmt(e.pDemin),
+      fmt(e.flow), fmt(e.pLaut), fmt(e.pInletLaut), fmt(e.pOutletLaut), fmt(e.beban),
+      fmt(e.pDemin), fmt(e.pInletDemin), fmt(e.pOutletDemin),
       e.catatan || '', statusLabel[ev.status], ev.reasons.join(' ')];
     lines.push(row.map(esc).join(';'));
   });
@@ -333,6 +352,12 @@ if (typeof document !== 'undefined') {
         }
         data[k] = v;
       }
+      /* Kolom inlet/outlet MPa yang baru bersifat opsional: kosong disimpan null dan tampil strip */
+      var optMap = { pInletLaut: 'fPInletLaut', pOutletLaut: 'fPOutletLaut',
+        pInletDemin: 'fPInletDemin', pOutletDemin: 'fPOutletDemin' };
+      for (var ok2 in optMap) {
+        data[ok2] = readNumber(optMap[ok2]);
+      }
 
       var dupe = entries.filter(function (e) {
         return e.tanggal === data.tanggal && e.waktu === data.waktu && e.id !== editingId;
@@ -395,8 +420,12 @@ if (typeof document !== 'undefined') {
       $('fTOutCCW').value = e.tOutCCW;
       $('fFlow').value = e.flow;
       $('fPLaut').value = (e.pLaut === undefined || e.pLaut === null) ? '' : e.pLaut;
+      $('fPInletLaut').value = (e.pInletLaut === undefined || e.pInletLaut === null) ? '' : e.pInletLaut;
+      $('fPOutletLaut').value = (e.pOutletLaut === undefined || e.pOutletLaut === null) ? '' : e.pOutletLaut;
       $('fBeban').value = e.beban;
       $('fPDemin').value = (e.pDemin === undefined || e.pDemin === null) ? '' : e.pDemin;
+      $('fPInletDemin').value = (e.pInletDemin === undefined || e.pInletDemin === null) ? '' : e.pInletDemin;
+      $('fPOutletDemin').value = (e.pOutletDemin === undefined || e.pOutletDemin === null) ? '' : e.pOutletDemin;
       $('fCatatan').value = e.catatan || '';
       $('formTitle').textContent = 'Edit Entri';
       $('btnSave').textContent = 'Simpan Perubahan';
@@ -428,7 +457,7 @@ if (typeof document !== 'undefined') {
       body.innerHTML = '';
       var nBad = 0, nWarn = 0;
 
-      sorted.forEach(function (e) {
+      sorted.forEach(function (e, idx) {
         var ev = evaluasi[e.id];
         if (ev.status === 'bad') nBad++;
         if (ev.status === 'warn') nWarn++;
@@ -449,6 +478,7 @@ if (typeof document !== 'undefined') {
           frontBadge = '<span class="badge badge-front ' + ev.status + '">' + statusLabel[ev.status] + '</span>';
         }
         tr.innerHTML =
+          '<td>' + (idx + 1) + '</td>' +
           '<td class="stick stick-tanggal">' + escapeHtml(e.tanggal) + '</td>' +
           '<td>' + escapeHtml(hariDariTanggal(e.tanggal)) + '</td>' +
           '<td class="stick stick-waktu">' + escapeHtml(e.waktu) + frontBadge + '</td>' +
@@ -460,8 +490,12 @@ if (typeof document !== 'undefined') {
           '<td class="derived col-derived">' + fmt(d.dtCCW) + '</td>' +
           '<td>' + fmt(e.flow) + '</td>' +
           '<td>' + fmt(e.pLaut) + '</td>' +
+          '<td>' + fmt(e.pInletLaut) + '</td>' +
+          '<td>' + fmt(e.pOutletLaut) + '</td>' +
           '<td>' + fmt(e.beban) + '</td>' +
           '<td>' + fmt(e.pDemin) + '</td>' +
+          '<td>' + fmt(e.pInletDemin) + '</td>' +
+          '<td>' + fmt(e.pOutletDemin) + '</td>' +
           '<td class="status-cell"><span class="badge ' + ev.status + '">' + statusLabel[ev.status] + '</span>' + alasanHtml + catatanHtml + '</td>' +
           '<td><div class="row-actions">' +
             '<button type="button" class="btn small" data-act="edit" data-id="' + e.id + '">Edit</button>' +
@@ -558,7 +592,9 @@ if (typeof document !== 'undefined') {
       tInCW: 'T Inlet CW (°C)', tOutCW: 'T Outlet CW (°C)', dtCW: 'ΔT CW (°C)',
       tInCCW: 'T Inlet CCW (°C)', tOutCCW: 'T Outlet CCW (°C)', dtCCW: 'ΔT CCW (°C)',
       flow: 'Flow Rate (m3/jam)', pLaut: 'Pressure Air Laut (MPa)',
-      beban: 'Beban (MW)', pDemin: 'Pressure Air Demin (MPa)'
+      pInletLaut: 'Pressure Inlet Air Laut (MPa)', pOutletLaut: 'Pressure Outlet Air Laut (MPa)',
+      beban: 'Beban (MW)', pDemin: 'Pressure Air Demin (MPa)',
+      pInletDemin: 'Pressure Inlet Air Demin (MPa)', pOutletDemin: 'Pressure Outlet Air Demin (MPa)'
     };
     function paramValue(e, key) {
       var d = computeDerived(e);
