@@ -68,20 +68,28 @@
           <input type="number" step="1" id="fFlow" required>
         </label>
         <label class="field">
-          <span>Pressure Inlet (bar)</span>
+          <span>Pressure Inlet Air Laut (bar)</span>
           <input type="number" step="0.01" id="fPIn" required>
         </label>
         <label class="field">
-          <span>Pressure Outlet (bar)</span>
+          <span>Pressure Outlet Air Laut (bar)</span>
           <input type="number" step="0.01" id="fPOut" required>
         </label>
         <label class="field">
-          <span>Pressure OCWP (bar)</span>
-          <input type="number" step="0.01" id="fPOCWP" required>
+          <span>Pressure Inlet CCWP (bar)</span>
+          <input type="number" step="0.01" id="fPInCCWP" required>
         </label>
         <label class="field">
-          <span>Pressure CCWP (bar)</span>
-          <input type="number" step="0.01" id="fPCCWP" required>
+          <span>Pressure Outlet CCWP (bar)</span>
+          <input type="number" step="0.01" id="fPOutCCWP" required>
+        </label>
+        <label class="field">
+          <span>Pressure Inlet Air Demin (bar)</span>
+          <input type="number" step="0.01" id="fPInDemin" required>
+        </label>
+        <label class="field">
+          <span>Pressure Outlet Air Demin (bar)</span>
+          <input type="number" step="0.01" id="fPOutDemin" required>
         </label>
         <label class="field">
           <span>Beban (MW)</span>
@@ -118,7 +126,7 @@
             <th class="stick stick-tanggal">Tanggal</th><th>Hari</th><th class="stick stick-waktu">Waktu</th>
             <th>T In CW</th><th>T Out CW</th><th>&Delta;T CW</th>
             <th>T In CCW</th><th>T Out CCW</th><th>&Delta;T CCW</th>
-            <th>Flow</th><th>P In</th><th>P Out</th><th>P OCWP</th><th>P CCWP</th><th>&Delta;P</th>
+            <th>Flow</th><th>P In Laut</th><th>P Out Laut</th><th>P In CCWP</th><th>P Out CCWP</th><th>P In Demin</th><th>P Out Demin</th><th>&Delta;P</th><th>&Delta;P CCWP</th><th>&Delta;P Demin</th>
             <th>Beban</th><th>Status</th><th>Aksi</th>
           </tr>
         </thead>
@@ -142,11 +150,15 @@
           <option value="tOutCCW">T Outlet CCW</option>
           <option value="dtCCW">&Delta;T CCW</option>
           <option value="flow">Flow Rate</option>
-          <option value="pIn">Pressure Inlet</option>
-          <option value="pOut">Pressure Outlet</option>
-          <option value="pOCWP">Pressure OCWP</option>
-          <option value="pCCWP">Pressure CCWP</option>
-          <option value="dP">&Delta;P</option>
+          <option value="pIn">Pressure Inlet Air Laut</option>
+          <option value="pOut">Pressure Outlet Air Laut</option>
+          <option value="pInCCWP">Pressure Inlet CCWP</option>
+          <option value="pOutCCWP">Pressure Outlet CCWP</option>
+          <option value="pInDemin">Pressure Inlet Air Demin</option>
+          <option value="pOutDemin">Pressure Outlet Air Demin</option>
+          <option value="dP">&Delta;P Air Laut</option>
+          <option value="dPCCWP">&Delta;P CCWP</option>
+          <option value="dPDemin">&Delta;P Air Demin</option>
           <option value="beban">Beban</option>
         </select>
       </label>
@@ -178,7 +190,7 @@
   <section class="card print-only-note">
     <h2>Cara Kerja Pemeriksa</h2>
     <ul class="rules">
-      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW; Pressure Outlet sama atau lebih besar dari Pressure Inlet. Air pendingin yang keluar seharusnya lebih panas, dan tekanan keluar seharusnya lebih rendah.</li>
+      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW; dan pada setiap sirkuit tekanan, Pressure Outlet sama atau lebih besar dari Pressure Inlet (berlaku untuk pasangan Air Laut, CCWP, dan Air Demin). Air pendingin yang keluar seharusnya lebih panas, dan tekanan keluar seharusnya lebih rendah.</li>
       <li><strong>Perlu cek (kuning):</strong> nilai berada di luar rentang normal pada Pengaturan, atau suhu dan &Delta;T berubah lebih dari ambang lonjakan dibanding bacaan sebelumnya pada hari yang sama.</li>
     </ul>
   </section>
