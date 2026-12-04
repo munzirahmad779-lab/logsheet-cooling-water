@@ -15,15 +15,20 @@ Tanpa dependensi luar sama sekali. Cukup buka `index.html` di browser, atau saji
 
 ## Kolom yang dicatat
 
-Tanggal, Hari (otomatis dari tanggal), Waktu (08.00, 12.00, 16.00, atau jam lain), T Inlet CW, T Outlet CW, T Inlet CCW, T Outlet CCW, Flow Rate (m3/jam), tiga pasangan tekanan menurut sirkuitnya (Pressure Inlet dan Pressure Outlet Air Laut, Pressure Inlet dan Pressure Outlet CCWP, Pressure Inlet dan Pressure Outlet Air Demin, semuanya dalam bar), Beban (MW), dan Catatan opsional.
+Tanggal, Hari (otomatis dari tanggal), Waktu (08.00, 12.00, 16.00, atau jam lain), T Inlet CW, T Outlet CW, T Inlet CCW, T Outlet CCW, Flow Rate (m3/jam), Pressure Air Laut (MPa), Beban (MW), Pressure Air Demin (MPa), dan Catatan opsional. Urutan isian mengikuti tabel kertas: Flow Rate, Pressure Air Laut, Beban, lalu Pressure Air Demin.
+
+Kedua kolom pressure adalah nilai tunggal dalam MPa: tidak ada lagi pasangan inlet/outlet, tidak ada aturan arah tekanan, dan tidak ada kolom hitungan ΔP. Keduanya hanya diperiksa terhadap rentang normal pada panel Pengaturan.
 
 Kolom hitungan otomatis:
 
 - ΔT CW = T Outlet CW dikurangi T Inlet CW
 - ΔT CCW = T Outlet CCW dikurangi T Inlet CCW
-- ΔP Air Laut = Pressure Inlet Air Laut dikurangi Pressure Outlet Air Laut
-- ΔP CCWP = Pressure Inlet CCWP dikurangi Pressure Outlet CCWP
-- ΔP Air Demin = Pressure Inlet Air Demin dikurangi Pressure Outlet Air Demin
+
+Kedua kolom hitungan ini **disembunyikan dari tabel rekap secara bawaan** karena tidak ada pada tabel kertas aslinya. Kolomnya tidak dihapus: nilainya tetap dihitung, tetap tercantum pada ekspor CSV, dan tetap dapat dipilih sebagai parameter Grafik Tren. Untuk menampilkannya di tabel, centang **Tampilkan kolom hitungan (ΔT)** di atas tabel Rekap Entri; pilihan ini tersimpan di browser. Tampilan cetak mengikuti keadaan terakhir: bila kolom sedang disembunyikan, hasil cetak juga tidak memuatnya.
+
+## Judul logsheet
+
+Meniru judul tulisan tangan yang membentang di paling bawah tabel kertas, pengguna dapat mengisi **Judul logsheet** pada panel Pengaturan (misalnya judul analisisnya). Judul yang terisi tampil rata tengah tepat di bawah tabel Rekap Entri dan langsung berubah begitu diketik, tanpa memuat ulang halaman. Judul ikut tercetak pada posisi yang sama di bawah tabel, dan menjadi baris pertama pada ekspor CSV. Bila judul dikosongkan, tidak ada judul yang tampil, tercetak, atau terekspor. Judul tersimpan di browser dan tidak ikut terhapus oleh tombol **Kembalikan Bawaan** pada panel Pengaturan.
 
 ## Aturan pemeriksa kewajaran
 
@@ -31,29 +36,26 @@ Status **Janggal** (merah) bila salah satu terpenuhi:
 
 - T Outlet CW sama atau lebih rendah dari T Inlet CW
 - T Outlet CCW sama atau lebih rendah dari T Inlet CCW
-- Pressure Outlet Air Laut sama atau lebih besar dari Pressure Inlet Air Laut
-- Pressure Outlet CCWP sama atau lebih besar dari Pressure Inlet CCWP
-- Pressure Outlet Air Demin sama atau lebih besar dari Pressure Inlet Air Demin
 
 Status **Perlu cek** (kuning) bila:
 
-- Nilai berada di luar rentang normal pada panel Pengaturan. Nilai bawaan: suhu 15 s.d. 60 °C, flow 0 s.d. 5000 m3/jam, pressure 0 s.d. 16 bar (berlaku untuk keenam kolom tekanan: inlet dan outlet Air Laut, CCWP, dan Air Demin), beban 0 s.d. 500 MW.
+- Nilai berada di luar rentang normal pada panel Pengaturan. Nilai bawaan: suhu 15 s.d. 60 °C, flow 0 s.d. 5000 m3/jam, pressure 0 s.d. 2 MPa (berlaku untuk kedua kolom tekanan: Pressure Air Laut dan Pressure Air Demin), beban 0 s.d. 500 MW.
 - Suhu atau ΔT berubah lebih dari ambang lonjakan (bawaan 8 °C) dibanding bacaan sebelumnya pada hari yang sama.
 
 Setiap entri bermasalah menampilkan alasannya dengan bahasa sederhana di kolom Status. Jumlah entri janggal dan perlu cek diringkas di bagian atas halaman.
 
 ## Data contoh
 
-Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Desember 2026). Sebagian contoh memang sengaja dibuat janggal atau melonjak supaya pemeriksa terlihat bekerja: satu entri dengan T Outlet CW lebih rendah dari inlet, satu entri dengan pressure outlet air laut lebih besar dari inlet, dan satu entri dengan lonjakan suhu. Data contoh adalah data rekaan untuk uji coba, bukan data operasional. Gunakan tombol **Hapus semua data** untuk membersihkannya sebelum mulai mencatat data sungguhan.
+Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Desember 2026). Sebagian contoh memang sengaja dibuat janggal atau melonjak supaya pemeriksa terlihat bekerja: satu entri dengan T Outlet CW lebih rendah dari inlet, satu entri dengan T Outlet CCW lebih rendah dari inlet, dan satu entri dengan lonjakan suhu. Nilai pressure contoh berada pada skala MPa (sekitar 0,3 s.d. 0,45). Data contoh adalah data rekaan untuk uji coba, bukan data operasional. Gunakan tombol **Hapus semua data** untuk membersihkannya sebelum mulai mencatat data sungguhan.
 
 ## Ekspor dan cetak
 
-- **Ekspor CSV**: mengunduh semua entri beserta kolom hitungan, status, dan alasan kewajaran. Pemisah kolom memakai titik koma agar langsung terbaca rapi di Excel.
-- **Cetak**: membuka dialog cetak browser dengan tampilan tabel saja, cocok disimpan sebagai PDF.
+- **Ekspor CSV**: mengunduh semua entri beserta kolom hitungan, status, dan alasan kewajaran. Pemisah kolom memakai titik koma agar langsung terbaca rapi di Excel. Bila judul logsheet diisi, judul menjadi baris pertama berkas.
+- **Cetak**: membuka dialog cetak browser dengan tampilan tabel saja, cocok disimpan sebagai PDF. Judul logsheet, bila diisi, ikut tercetak di bawah tabel.
 
 ## Catatan pemakaian
 
 - Satu tanggal dan jam yang sama hanya boleh berisi satu entri. Untuk memperbaiki, gunakan tombol Edit pada entri tersebut.
 - Data hanya tersimpan di browser dan perangkat yang sama. Ekspor CSV secara berkala sebagai cadangan.
 - Rentang normal dan ambang lonjakan dapat diubah di panel Pengaturan dan ikut tersimpan di browser.
-- Entri lama yang tersimpan sebelum tekanan disusun ulang menjadi tiga pasangan (Air Laut, CCWP, Air Demin) tetap terbaca normal. Nilai Pressure Inlet dan Pressure Outlet lama kini tampil sebagai pasangan Air Laut, sedangkan kolom CCWP dan Air Demin tampil kosong (tanda strip) pada entri lama dan dapat diisi lewat tombol Edit. Nilai tunggal Pressure OCWP dan Pressure CCWP dari versi sebelumnya tidak lagi dipakai dan diabaikan.
+- Entri lama yang tersimpan dari versi pasangan tekanan (inlet/outlet, satuan bar) dimigrasikan otomatis saat halaman dimuat: nilai tunggal Pressure Air Laut diisi dari nilai Pressure Inlet Air Laut lama, dan nilai Pressure Air Demin diisi dari nilai Pressure Inlet Air Demin lama. Hasil migrasi itu yang tampil di tabel, di formulir Edit, dan di ekspor CSV. Kunci-kunci lama tidak dihapus dari data tersimpan, hanya tidak ditampilkan dan tidak diekspor lagi. Entri lama yang hanya memiliki nilai outlet (tanpa inlet) tampil kosong (tanda strip) pada kolom pressure barunya dan dapat diisi lewat tombol Edit. Rentang pressure lama (satuan bar) yang tersimpan di panel Pengaturan diabaikan dengan aman; rentang yang berlaku kini adalah rentang MPa untuk kedua kolom pressure.

@@ -8,13 +8,9 @@ var NUM_FIELDS = [
   { key: 'tInCCW', label: 'T Inlet CCW',       unit: '°C' },
   { key: 'tOutCCW',label: 'T Outlet CCW',      unit: '°C' },
   { key: 'flow',   label: 'Flow Rate',               unit: 'm3/jam' },
-  { key: 'pIn',    label: 'Pressure Inlet Air Laut', unit: 'bar' },
-  { key: 'pOut',   label: 'Pressure Outlet Air Laut',unit: 'bar' },
-  { key: 'pInCCWP',  label: 'Pressure Inlet CCWP',     unit: 'bar' },
-  { key: 'pOutCCWP', label: 'Pressure Outlet CCWP',    unit: 'bar' },
-  { key: 'pInDemin',  label: 'Pressure Inlet Air Demin',  unit: 'bar' },
-  { key: 'pOutDemin', label: 'Pressure Outlet Air Demin', unit: 'bar' },
-  { key: 'beban',  label: 'Beban',                   unit: 'MW' }
+  { key: 'pLaut',  label: 'Pressure Air Laut',       unit: 'MPa' },
+  { key: 'beban',  label: 'Beban',                   unit: 'MW' },
+  { key: 'pDemin', label: 'Pressure Air Demin',      unit: 'MPa' }
 ];
 
 var TEMP_KEYS = ['tInCW', 'tOutCW', 'tInCCW', 'tOutCCW'];
@@ -27,15 +23,13 @@ function defaultSettings() {
       tInCCW: { min: 15, max: 60 },
       tOutCCW:{ min: 15, max: 60 },
       flow:   { min: 0,  max: 5000 },
-      pIn:    { min: 0,  max: 16 },
-      pOut:   { min: 0,  max: 16 },
-      pInCCWP:  { min: 0,  max: 16 },
-      pOutCCWP: { min: 0,  max: 16 },
-      pInDemin:  { min: 0,  max: 16 },
-      pOutDemin: { min: 0,  max: 16 },
-      beban:  { min: 0,  max: 500 }
+      pLaut:  { min: 0,  max: 2 },
+      beban:  { min: 0,  max: 500 },
+      pDemin: { min: 0,  max: 2 }
     },
-    jumpThreshold: 8
+    jumpThreshold: 8,
+    tampilkanKolomHitungan: false,
+    judulLogsheet: ''
   };
 }
 
@@ -46,11 +40,26 @@ function round2(n) {
 function computeDerived(e) {
   return {
     dtCW: round2(e.tOutCW - e.tInCW),
-    dtCCW: round2(e.tOutCCW - e.tInCCW),
-    dP: round2(e.pIn - e.pOut),
-    dPCCWP: round2(e.pInCCWP - e.pOutCCWP),
-    dPDemin: round2(e.pInDemin - e.pOutDemin)
+    dtCCW: round2(e.tOutCCW - e.tInCCW)
   };
+}
+
+/*
+ * Migrasi entri lama (versi pasangan tekanan inlet/outlet dalam bar):
+ * nilai tunggal Pressure Air Laut diambil dari Pressure Inlet Air Laut lama,
+ * dan Pressure Air Demin dari Pressure Inlet Air Demin lama.
+ * Kunci lama TIDAK dihapus dari objek entri; ia hanya tidak ditampilkan
+ * dan tidak diekspor lagi.
+ */
+function migrateEntry(e) {
+  var out = Object.assign({}, e);
+  if ((out.pLaut === undefined || out.pLaut === null) && typeof out.pIn === 'number') {
+    out.pLaut = out.pIn;
+  }
+  if ((out.pDemin === undefined || out.pDemin === null) && typeof out.pInDemin === 'number') {
+    out.pDemin = out.pInDemin;
+  }
+  return out;
 }
 
 function fmt(n) {
@@ -97,17 +106,6 @@ function validateEntry(e, settings, prev) {
   if (e.tOutCCW <= e.tInCCW) {
     reasonsBad.push('T Outlet CCW (' + fmt(e.tOutCCW) + ' °C) tidak lebih tinggi dari T Inlet CCW (' + fmt(e.tInCCW) + ' °C). Air keluar seharusnya lebih panas.');
   }
-  var PRESSURE_PAIRS = [
-    { inKey: 'pIn', outKey: 'pOut', nama: 'Air Laut' },
-    { inKey: 'pInCCWP', outKey: 'pOutCCWP', nama: 'CCWP' },
-    { inKey: 'pInDemin', outKey: 'pOutDemin', nama: 'Air Demin' }
-  ];
-  PRESSURE_PAIRS.forEach(function (pair) {
-    if (typeof e[pair.inKey] === 'number' && typeof e[pair.outKey] === 'number' && e[pair.outKey] >= e[pair.inKey]) {
-      reasonsBad.push('Pressure Outlet ' + pair.nama + ' (' + fmt(e[pair.outKey]) + ' bar) sama atau lebih besar dari Pressure Inlet ' + pair.nama + ' (' + fmt(e[pair.inKey]) + ' bar). Tekanan keluar seharusnya lebih rendah.');
-    }
-  });
-
   NUM_FIELDS.forEach(function (f) {
     var r = settings.ranges[f.key];
     if (!r) return;
@@ -160,21 +158,20 @@ function evaluateAll(entries, settings) {
 }
 
 function sampleEntries() {
-  function ent(id, tanggal, waktu, tInCW, tOutCW, tInCCW, tOutCCW, flow, pIn, pOut, pInCCWP, pOutCCWP, pInDemin, pOutDemin, beban, catatan) {
+  function ent(id, tanggal, waktu, tInCW, tOutCW, tInCCW, tOutCCW, flow, pLaut, beban, pDemin, catatan) {
     return { id: id, tanggal: tanggal, waktu: waktu, tInCW: tInCW, tOutCW: tOutCW,
-      tInCCW: tInCCW, tOutCCW: tOutCCW, flow: flow, pIn: pIn, pOut: pOut,
-      pInCCWP: pInCCWP, pOutCCWP: pOutCCWP, pInDemin: pInDemin, pOutDemin: pOutDemin,
-      beban: beban, catatan: catatan };
+      tInCCW: tInCCW, tOutCCW: tOutCCW, flow: flow, pLaut: pLaut, beban: beban,
+      pDemin: pDemin, catatan: catatan };
   }
   var senin = '2026-11-30';
   var selasa = '2026-12-01';
   return [
-    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 5.2, 3.9, 4.6, 3.4, 3.8, 2.6, 210, 'Contoh: bacaan normal'),
-    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 5.1, 3.8, 4.5, 3.3, 3.7, 2.5, 225, 'Contoh: bacaan normal'),
-    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 5.3, 4.0, 4.7, 3.5, 3.9, 2.7, 218, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
-    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 31.1, 39.2, 1195, 3.8, 4.1, 4.4, 3.6, 3.6, 2.4, 205, 'Contoh: sengaja janggal, pressure outlet air laut lebih besar dari inlet'),
-    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 5.0, 3.7, 4.8, 3.2, 4.0, 2.8, 240, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
-    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 39.0, 1205, 5.2, 3.9, 4.6, 3.4, 3.8, 2.6, 230, 'Contoh: bacaan normal')
+    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 0.44, 210, 0.36, 'Contoh: bacaan normal'),
+    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 0.42, 225, 0.34, 'Contoh: bacaan normal'),
+    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 0.45, 218, 0.37, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
+    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 36.0, 35.0, 1195, 0.38, 205, 0.30, 'Contoh: sengaja janggal, T Outlet CCW lebih rendah dari inlet'),
+    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 0.40, 240, 0.32, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
+    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 37.0, 1205, 0.44, 230, 0.36, 'Contoh: bacaan normal')
   ];
 }
 
@@ -182,10 +179,7 @@ function entriesToCsv(entries, settings) {
   var evaluasi = evaluateAll(entries, settings);
   var header = ['Tanggal', 'Hari', 'Waktu', 'T Inlet CW (C)', 'T Outlet CW (C)', 'dT CW (C)',
     'T Inlet CCW (C)', 'T Outlet CCW (C)', 'dT CCW (C)', 'Flow Rate (m3/jam)',
-    'Pressure Inlet Air Laut (bar)', 'Pressure Outlet Air Laut (bar)',
-    'Pressure Inlet CCWP (bar)', 'Pressure Outlet CCWP (bar)',
-    'Pressure Inlet Air Demin (bar)', 'Pressure Outlet Air Demin (bar)',
-    'dP Air Laut (bar)', 'dP CCWP (bar)', 'dP Air Demin (bar)', 'Beban (MW)',
+    'Pressure Air Laut (MPa)', 'Beban (MW)', 'Pressure Air Demin (MPa)',
     'Catatan', 'Status', 'Alasan'];
   function esc(v) {
     var s = String(v === null || v === undefined ? '' : v);
@@ -196,14 +190,16 @@ function entriesToCsv(entries, settings) {
   }
   var statusLabel = { ok: 'Normal', warn: 'Perlu cek', bad: 'Janggal' };
   var lines = [header.join(';')];
+  /* Judul logsheet (bila diisi pengguna) menjadi baris pertama, sebelum kepala kolom */
+  var judulCsv = settings && typeof settings.judulLogsheet === 'string' ? settings.judulLogsheet.trim() : '';
+  if (judulCsv) lines.unshift(esc(judulCsv));
   sortEntries(entries).forEach(function (e) {
     var d = computeDerived(e);
     var ev = evaluasi[e.id];
     var row = [e.tanggal, hariDariTanggal(e.tanggal), e.waktu,
       fmt(e.tInCW), fmt(e.tOutCW), fmt(d.dtCW),
       fmt(e.tInCCW), fmt(e.tOutCCW), fmt(d.dtCCW),
-      fmt(e.flow), fmt(e.pIn), fmt(e.pOut), fmt(e.pInCCWP), fmt(e.pOutCCWP),
-      fmt(e.pInDemin), fmt(e.pOutDemin), fmt(d.dP), fmt(d.dPCCWP), fmt(d.dPDemin), fmt(e.beban),
+      fmt(e.flow), fmt(e.pLaut), fmt(e.beban), fmt(e.pDemin),
       e.catatan || '', statusLabel[ev.status], ev.reasons.join(' ')];
     lines.push(row.map(esc).join(';'));
   });
@@ -213,8 +209,10 @@ function entriesToCsv(entries, settings) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     NUM_FIELDS: NUM_FIELDS,
+    fmt: fmt,
     defaultSettings: defaultSettings,
     computeDerived: computeDerived,
+    migrateEntry: migrateEntry,
     validateEntry: validateEntry,
     evaluateAll: evaluateAll,
     sortEntries: sortEntries,
@@ -234,12 +232,15 @@ if (typeof document !== 'undefined') {
     var entries = loadEntries();
     var settings = loadSettings();
     var editingId = null;
+    /* Tulis kembali hasil migrasi entri lama agar nilai tunggal MPa tersimpan permanen */
+    saveEntries();
 
     function loadEntries() {
       try {
         var raw = localStorage.getItem(LS_ENTRIES);
         var arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
+        if (!Array.isArray(arr)) return [];
+        return arr.map(migrateEntry);
       } catch (err) { return []; }
     }
     function saveEntries() {
@@ -259,6 +260,8 @@ if (typeof document !== 'undefined') {
           }
         });
         if (typeof s.jumpThreshold === 'number') base.jumpThreshold = s.jumpThreshold;
+        if (typeof s.tampilkanKolomHitungan === 'boolean') base.tampilkanKolomHitungan = s.tampilkanKolomHitungan;
+        if (typeof s.judulLogsheet === 'string') base.judulLogsheet = s.judulLogsheet;
         return base;
       } catch (err) { return base; }
     }
@@ -321,8 +324,7 @@ if (typeof document !== 'undefined') {
         catatan: $('fCatatan').value.trim()
       };
       var idMap = { tInCW: 'fTInCW', tOutCW: 'fTOutCW', tInCCW: 'fTInCCW', tOutCCW: 'fTOutCCW',
-        flow: 'fFlow', pIn: 'fPIn', pOut: 'fPOut', pInCCWP: 'fPInCCWP', pOutCCWP: 'fPOutCCWP',
-        pInDemin: 'fPInDemin', pOutDemin: 'fPOutDemin', beban: 'fBeban' };
+        flow: 'fFlow', pLaut: 'fPLaut', beban: 'fBeban', pDemin: 'fPDemin' };
       for (var k in idMap) {
         var v = readNumber(idMap[k]);
         if (v === null) {
@@ -392,13 +394,9 @@ if (typeof document !== 'undefined') {
       $('fTInCCW').value = e.tInCCW;
       $('fTOutCCW').value = e.tOutCCW;
       $('fFlow').value = e.flow;
-      $('fPIn').value = e.pIn;
-      $('fPOut').value = e.pOut;
-      $('fPInCCWP').value = (e.pInCCWP === undefined || e.pInCCWP === null) ? '' : e.pInCCWP;
-      $('fPOutCCWP').value = (e.pOutCCWP === undefined || e.pOutCCWP === null) ? '' : e.pOutCCWP;
-      $('fPInDemin').value = (e.pInDemin === undefined || e.pInDemin === null) ? '' : e.pInDemin;
-      $('fPOutDemin').value = (e.pOutDemin === undefined || e.pOutDemin === null) ? '' : e.pOutDemin;
+      $('fPLaut').value = (e.pLaut === undefined || e.pLaut === null) ? '' : e.pLaut;
       $('fBeban').value = e.beban;
+      $('fPDemin').value = (e.pDemin === undefined || e.pDemin === null) ? '' : e.pDemin;
       $('fCatatan').value = e.catatan || '';
       $('formTitle').textContent = 'Edit Entri';
       $('btnSave').textContent = 'Simpan Perubahan';
@@ -408,6 +406,20 @@ if (typeof document !== 'undefined') {
 
     /* ----- Tabel rekap ----- */
     var statusLabel = { ok: 'Normal', warn: 'Perlu cek', bad: 'Janggal' };
+
+    /* Kolom hitungan (ΔT) disembunyikan dari tabel secara bawaan;
+       nilainya tetap dihitung, tetap masuk CSV, dan tetap bisa dipilih di grafik. */
+    function applyDerivedVisibility() {
+      $('rekapTable').classList.toggle('hide-derived', !settings.tampilkanKolomHitungan);
+    }
+
+    /* Judul logsheet tampil tepat di bawah tabel bila diisi; kosong berarti tidak tampil sama sekali */
+    function renderTitle() {
+      var el = $('logsheetTitle');
+      var judul = typeof settings.judulLogsheet === 'string' ? settings.judulLogsheet : '';
+      el.textContent = judul;
+      el.hidden = judul.trim() === '';
+    }
 
     function render() {
       var evaluasi = evaluateAll(entries, settings);
@@ -442,21 +454,14 @@ if (typeof document !== 'undefined') {
           '<td class="stick stick-waktu">' + escapeHtml(e.waktu) + frontBadge + '</td>' +
           '<td>' + fmt(e.tInCW) + '</td>' +
           '<td>' + fmt(e.tOutCW) + '</td>' +
-          '<td class="derived">' + fmt(d.dtCW) + '</td>' +
+          '<td class="derived col-derived">' + fmt(d.dtCW) + '</td>' +
           '<td>' + fmt(e.tInCCW) + '</td>' +
           '<td>' + fmt(e.tOutCCW) + '</td>' +
-          '<td class="derived">' + fmt(d.dtCCW) + '</td>' +
+          '<td class="derived col-derived">' + fmt(d.dtCCW) + '</td>' +
           '<td>' + fmt(e.flow) + '</td>' +
-          '<td>' + fmt(e.pIn) + '</td>' +
-          '<td>' + fmt(e.pOut) + '</td>' +
-          '<td>' + fmt(e.pInCCWP) + '</td>' +
-          '<td>' + fmt(e.pOutCCWP) + '</td>' +
-          '<td>' + fmt(e.pInDemin) + '</td>' +
-          '<td>' + fmt(e.pOutDemin) + '</td>' +
-          '<td class="derived">' + fmt(d.dP) + '</td>' +
-          '<td class="derived">' + fmt(d.dPCCWP) + '</td>' +
-          '<td class="derived">' + fmt(d.dPDemin) + '</td>' +
+          '<td>' + fmt(e.pLaut) + '</td>' +
           '<td>' + fmt(e.beban) + '</td>' +
+          '<td>' + fmt(e.pDemin) + '</td>' +
           '<td class="status-cell"><span class="badge ' + ev.status + '">' + statusLabel[ev.status] + '</span>' + alasanHtml + catatanHtml + '</td>' +
           '<td><div class="row-actions">' +
             '<button type="button" class="btn small" data-act="edit" data-id="' + e.id + '">Edit</button>' +
@@ -469,6 +474,8 @@ if (typeof document !== 'undefined') {
       $('sumTotal').textContent = entries.length;
       $('sumBad').textContent = nBad;
       $('sumWarn').textContent = nWarn;
+      applyDerivedVisibility();
+      renderTitle();
       drawChart(evaluasi);
     }
 
@@ -494,6 +501,14 @@ if (typeof document !== 'undefined') {
     });
 
     /* ----- Tombol toolbar ----- */
+    var chkDerived = $('chkDerived');
+    chkDerived.checked = !!settings.tampilkanKolomHitungan;
+    chkDerived.addEventListener('change', function () {
+      settings.tampilkanKolomHitungan = chkDerived.checked;
+      saveSettings();
+      applyDerivedVisibility();
+    });
+
     $('btnSample').addEventListener('click', function () {
       var existing = {};
       entries.forEach(function (e) { existing[e.id] = true; });
@@ -542,18 +557,13 @@ if (typeof document !== 'undefined') {
     var PARAM_LABEL = {
       tInCW: 'T Inlet CW (°C)', tOutCW: 'T Outlet CW (°C)', dtCW: 'ΔT CW (°C)',
       tInCCW: 'T Inlet CCW (°C)', tOutCCW: 'T Outlet CCW (°C)', dtCCW: 'ΔT CCW (°C)',
-      flow: 'Flow Rate (m3/jam)', pIn: 'Pressure Inlet Air Laut (bar)', pOut: 'Pressure Outlet Air Laut (bar)',
-      pInCCWP: 'Pressure Inlet CCWP (bar)', pOutCCWP: 'Pressure Outlet CCWP (bar)',
-      pInDemin: 'Pressure Inlet Air Demin (bar)', pOutDemin: 'Pressure Outlet Air Demin (bar)',
-      dP: 'ΔP Air Laut (bar)', dPCCWP: 'ΔP CCWP (bar)', dPDemin: 'ΔP Air Demin (bar)', beban: 'Beban (MW)'
+      flow: 'Flow Rate (m3/jam)', pLaut: 'Pressure Air Laut (MPa)',
+      beban: 'Beban (MW)', pDemin: 'Pressure Air Demin (MPa)'
     };
     function paramValue(e, key) {
       var d = computeDerived(e);
       if (key === 'dtCW') return d.dtCW;
       if (key === 'dtCCW') return d.dtCCW;
-      if (key === 'dP') return d.dP;
-      if (key === 'dPCCWP') return d.dPCCWP;
-      if (key === 'dPDemin') return d.dPDemin;
       return e[key];
     }
 
@@ -561,7 +571,7 @@ if (typeof document !== 'undefined') {
       var svg = $('chart');
       var key = $('chartParam').value;
       var sorted = sortEntries(entries);
-      /* Entri lama yang belum punya nilai parameter ini (mis. Pressure CCWP/Air Demin) dilewati dari grafik */
+      /* Entri lama yang belum punya nilai parameter ini dilewati dari grafik */
       var data = sorted.filter(function (e) {
         var v = paramValue(e, key);
         return typeof v === 'number' && !isNaN(v);
@@ -647,8 +657,16 @@ if (typeof document !== 'undefined') {
         grid.appendChild(wrap);
       });
       $('sJump').value = settings.jumpThreshold;
+      $('sJudul').value = typeof settings.judulLogsheet === 'string' ? settings.judulLogsheet : '';
     }
     buildSettingsForm();
+
+    /* Judul berubah langsung tampil di bawah tabel dan tersimpan, tanpa memuat ulang */
+    $('sJudul').addEventListener('input', function () {
+      settings.judulLogsheet = $('sJudul').value;
+      saveSettings();
+      renderTitle();
+    });
 
     $('settingsForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -661,12 +679,17 @@ if (typeof document !== 'undefined') {
       });
       var j = parseFloat($('sJump').value);
       if (isNaN(j) || j < 0) ok = false; else settings.jumpThreshold = j;
+      settings.judulLogsheet = $('sJudul').value;
       $('settingsOk').textContent = ok ? 'Pengaturan tersimpan.' : 'Ada isian yang tidak benar. Periksa kembali angka minimum, maksimum, dan ambang.';
       if (ok) { saveSettings(); render(); }
     });
 
     $('btnResetSettings').addEventListener('click', function () {
+      var keepDisplay = settings.tampilkanKolomHitungan;
+      var keepJudul = settings.judulLogsheet;
       settings = defaultSettings();
+      settings.tampilkanKolomHitungan = keepDisplay;
+      settings.judulLogsheet = keepJudul;
       saveSettings();
       buildSettingsForm();
       $('settingsOk').textContent = 'Pengaturan dikembalikan ke nilai bawaan.';

@@ -121,7 +121,34 @@ main { max-width: 1200px; margin: 18px auto 8px; padding: 0 12px; }
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .hint { color: var(--muted); font-size: 0.86rem; margin: 8px 0; }
+
+.check-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  margin: 2px 0 4px;
+}
+.check-toggle input { width: 17px; height: 17px; accent-color: var(--blue); cursor: pointer; }
+
+/* Kolom hitungan disembunyikan dari tabel (kepala dan baris) selama
+   kelas hide-derived terpasang; keadaan ini juga berlaku saat mencetak */
+#rekapTable.hide-derived .col-derived { display: none; }
 .empty { color: var(--muted); text-align: center; padding: 14px 0; margin: 0; }
+
+/* Judul logsheet dari pengguna: tampil tepat di bawah tabel rekap,
+   membentang selebar wadah tabel, meniru judul tulisan tangan di kertas.
+   Sengaja tidak masuk daftar elemen yang disembunyikan saat mencetak. */
+.logsheet-title {
+  margin: 10px 0 2px;
+  text-align: center;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--navy);
+}
 
 .table-wrap {
   overflow-x: auto;
@@ -213,7 +240,7 @@ footer { max-width: 1200px; margin: 0 auto 24px; padding: 0 12px; color: var(--m
   body { background: #fff; }
   .app-header { background: #fff; color: #000; padding: 0 0 8px; }
   .subtitle, .summary, footer, .toolbar, .hint, form, .chart-wrap, .chart-controls,
-  #formCard, .print-only-note, .row-actions, th:last-child, td:last-child { display: none !important; }
+  .check-toggle, #formCard, .print-only-note, .row-actions, th:last-child, td:last-child { display: none !important; }
   .card { border: none; box-shadow: none; padding: 0; }
   table { min-width: 0; font-size: 0.78rem; }
   thead th.stick, tbody td.stick { position: static; box-shadow: none; }

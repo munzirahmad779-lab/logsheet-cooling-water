@@ -68,32 +68,16 @@
           <input type="number" step="1" id="fFlow" required>
         </label>
         <label class="field">
-          <span>Pressure Inlet Air Laut (bar)</span>
-          <input type="number" step="0.01" id="fPIn" required>
-        </label>
-        <label class="field">
-          <span>Pressure Outlet Air Laut (bar)</span>
-          <input type="number" step="0.01" id="fPOut" required>
-        </label>
-        <label class="field">
-          <span>Pressure Inlet CCWP (bar)</span>
-          <input type="number" step="0.01" id="fPInCCWP" required>
-        </label>
-        <label class="field">
-          <span>Pressure Outlet CCWP (bar)</span>
-          <input type="number" step="0.01" id="fPOutCCWP" required>
-        </label>
-        <label class="field">
-          <span>Pressure Inlet Air Demin (bar)</span>
-          <input type="number" step="0.01" id="fPInDemin" required>
-        </label>
-        <label class="field">
-          <span>Pressure Outlet Air Demin (bar)</span>
-          <input type="number" step="0.01" id="fPOutDemin" required>
+          <span>Pressure Air Laut (MPa)</span>
+          <input type="number" step="0.01" id="fPLaut" required>
         </label>
         <label class="field">
           <span>Beban (MW)</span>
           <input type="number" step="0.1" id="fBeban" required>
+        </label>
+        <label class="field">
+          <span>Pressure Air Demin (MPa)</span>
+          <input type="number" step="0.01" id="fPDemin" required>
         </label>
         <label class="field wide">
           <span>Catatan (opsional)</span>
@@ -119,21 +103,26 @@
       </div>
     </div>
     <p class="hint">Tombol "Isi data contoh" memuat 6 entri contoh untuk mencoba pemeriksa kewajaran; sebagian contoh memang sengaja dibuat janggal. Hapus lewat "Hapus semua data" bila sudah selesai mencoba.</p>
+    <label class="check-toggle">
+      <input type="checkbox" id="chkDerived">
+      <span>Tampilkan kolom hitungan (&Delta;T)</span>
+    </label>
     <div class="table-wrap">
       <table id="rekapTable">
         <thead>
           <tr>
             <th class="stick stick-tanggal">Tanggal</th><th>Hari</th><th class="stick stick-waktu">Waktu</th>
-            <th>T In CW</th><th>T Out CW</th><th>&Delta;T CW</th>
-            <th>T In CCW</th><th>T Out CCW</th><th>&Delta;T CCW</th>
-            <th>Flow</th><th>P In Laut</th><th>P Out Laut</th><th>P In CCWP</th><th>P Out CCWP</th><th>P In Demin</th><th>P Out Demin</th><th>&Delta;P</th><th>&Delta;P CCWP</th><th>&Delta;P Demin</th>
-            <th>Beban</th><th>Status</th><th>Aksi</th>
+            <th>T In CW</th><th>T Out CW</th><th class="col-derived">&Delta;T CW</th>
+            <th>T In CCW</th><th>T Out CCW</th><th class="col-derived">&Delta;T CCW</th>
+            <th>Flow</th><th>P Air Laut</th>
+            <th>Beban</th><th>P Air Demin</th><th>Status</th><th>Aksi</th>
           </tr>
         </thead>
         <tbody id="rekapBody"></tbody>
       </table>
       <p class="empty" id="emptyMsg">Belum ada entri. Isi formulir di atas atau muat data contoh.</p>
     </div>
+    <p class="logsheet-title" id="logsheetTitle" hidden></p>
     <p class="hint">Tabel dapat digeser ke samping untuk melihat semua kolom; kolom Tanggal dan Waktu tetap terlihat saat digeser.</p>
   </section>
 
@@ -150,16 +139,9 @@
           <option value="tOutCCW">T Outlet CCW</option>
           <option value="dtCCW">&Delta;T CCW</option>
           <option value="flow">Flow Rate</option>
-          <option value="pIn">Pressure Inlet Air Laut</option>
-          <option value="pOut">Pressure Outlet Air Laut</option>
-          <option value="pInCCWP">Pressure Inlet CCWP</option>
-          <option value="pOutCCWP">Pressure Outlet CCWP</option>
-          <option value="pInDemin">Pressure Inlet Air Demin</option>
-          <option value="pOutDemin">Pressure Outlet Air Demin</option>
-          <option value="dP">&Delta;P Air Laut</option>
-          <option value="dPCCWP">&Delta;P CCWP</option>
-          <option value="dPDemin">&Delta;P Air Demin</option>
+          <option value="pLaut">Pressure Air Laut</option>
           <option value="beban">Beban</option>
+          <option value="pDemin">Pressure Air Demin</option>
         </select>
       </label>
     </div>
@@ -176,6 +158,10 @@
     <form id="settingsForm">
       <div class="grid" id="settingsGrid"></div>
       <label class="field">
+        <span>Judul logsheet</span>
+        <input type="text" id="sJudul" placeholder="mis. Analisis Kinerja Plate Heat Exchanger Unit 1">
+      </label>
+      <label class="field">
         <span>Ambang lonjakan suhu dan &Delta;T antar bacaan (&deg;C)</span>
         <input type="number" step="0.5" min="0" id="sJump">
       </label>
@@ -190,7 +176,7 @@
   <section class="card print-only-note">
     <h2>Cara Kerja Pemeriksa</h2>
     <ul class="rules">
-      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW; dan pada setiap sirkuit tekanan, Pressure Outlet sama atau lebih besar dari Pressure Inlet (berlaku untuk pasangan Air Laut, CCWP, dan Air Demin). Air pendingin yang keluar seharusnya lebih panas, dan tekanan keluar seharusnya lebih rendah.</li>
+      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW. Air pendingin yang keluar seharusnya lebih panas.</li>
       <li><strong>Perlu cek (kuning):</strong> nilai berada di luar rentang normal pada Pengaturan, atau suhu dan &Delta;T berubah lebih dari ambang lonjakan dibanding bacaan sebelumnya pada hari yang sama.</li>
     </ul>
   </section>
