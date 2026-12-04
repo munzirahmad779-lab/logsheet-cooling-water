@@ -10,6 +10,8 @@ var NUM_FIELDS = [
   { key: 'flow',   label: 'Flow Rate',         unit: 'm3/jam' },
   { key: 'pIn',    label: 'Pressure Inlet',    unit: 'bar' },
   { key: 'pOut',   label: 'Pressure Outlet',   unit: 'bar' },
+  { key: 'pOCWP',  label: 'Pressure OCWP',     unit: 'bar' },
+  { key: 'pCCWP',  label: 'Pressure CCWP',     unit: 'bar' },
   { key: 'beban',  label: 'Beban',             unit: 'MW' }
 ];
 
@@ -25,6 +27,8 @@ function defaultSettings() {
       flow:   { min: 0,  max: 5000 },
       pIn:    { min: 0,  max: 16 },
       pOut:   { min: 0,  max: 16 },
+      pOCWP:  { min: 0,  max: 16 },
+      pCCWP:  { min: 0,  max: 16 },
       beban:  { min: 0,  max: 500 }
     },
     jumpThreshold: 8
@@ -143,20 +147,20 @@ function evaluateAll(entries, settings) {
 }
 
 function sampleEntries() {
-  function ent(id, tanggal, waktu, tInCW, tOutCW, tInCCW, tOutCCW, flow, pIn, pOut, beban, catatan) {
+  function ent(id, tanggal, waktu, tInCW, tOutCW, tInCCW, tOutCCW, flow, pIn, pOut, pOCWP, pCCWP, beban, catatan) {
     return { id: id, tanggal: tanggal, waktu: waktu, tInCW: tInCW, tOutCW: tOutCW,
       tInCCW: tInCCW, tOutCCW: tOutCCW, flow: flow, pIn: pIn, pOut: pOut,
-      beban: beban, catatan: catatan };
+      pOCWP: pOCWP, pCCWP: pCCWP, beban: beban, catatan: catatan };
   }
   var senin = '2026-11-30';
   var selasa = '2026-12-01';
   return [
-    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 5.2, 3.9, 210, 'Contoh: bacaan normal'),
-    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 5.1, 3.8, 225, 'Contoh: bacaan normal'),
-    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 5.3, 4.0, 218, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
-    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 31.1, 39.2, 1195, 3.8, 4.1, 205, 'Contoh: sengaja janggal, pressure outlet lebih besar dari inlet'),
-    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 5.0, 3.7, 240, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
-    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 39.0, 1205, 5.2, 3.9, 230, 'Contoh: bacaan normal')
+    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 5.2, 3.9, 4.6, 3.4, 210, 'Contoh: bacaan normal'),
+    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 5.1, 3.8, 4.5, 3.3, 225, 'Contoh: bacaan normal'),
+    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 5.3, 4.0, 4.7, 3.5, 218, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
+    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 31.1, 39.2, 1195, 3.8, 4.1, 4.4, 3.6, 205, 'Contoh: sengaja janggal, pressure outlet lebih besar dari inlet'),
+    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 5.0, 3.7, 4.8, 3.2, 240, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
+    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 39.0, 1205, 5.2, 3.9, 4.6, 3.4, 230, 'Contoh: bacaan normal')
   ];
 }
 
@@ -164,7 +168,7 @@ function entriesToCsv(entries, settings) {
   var evaluasi = evaluateAll(entries, settings);
   var header = ['Tanggal', 'Hari', 'Waktu', 'T Inlet CW (C)', 'T Outlet CW (C)', 'dT CW (C)',
     'T Inlet CCW (C)', 'T Outlet CCW (C)', 'dT CCW (C)', 'Flow Rate (m3/jam)',
-    'Pressure Inlet (bar)', 'Pressure Outlet (bar)', 'dP (bar)', 'Beban (MW)',
+    'Pressure Inlet (bar)', 'Pressure Outlet (bar)', 'Pressure OCWP (bar)', 'Pressure CCWP (bar)', 'dP (bar)', 'Beban (MW)',
     'Catatan', 'Status', 'Alasan'];
   function esc(v) {
     var s = String(v === null || v === undefined ? '' : v);
@@ -181,7 +185,7 @@ function entriesToCsv(entries, settings) {
     var row = [e.tanggal, hariDariTanggal(e.tanggal), e.waktu,
       fmt(e.tInCW), fmt(e.tOutCW), fmt(d.dtCW),
       fmt(e.tInCCW), fmt(e.tOutCCW), fmt(d.dtCCW),
-      fmt(e.flow), fmt(e.pIn), fmt(e.pOut), fmt(d.dP), fmt(e.beban),
+      fmt(e.flow), fmt(e.pIn), fmt(e.pOut), fmt(e.pOCWP), fmt(e.pCCWP), fmt(d.dP), fmt(e.beban),
       e.catatan || '', statusLabel[ev.status], ev.reasons.join(' ')];
     lines.push(row.map(esc).join(';'));
   });
@@ -299,7 +303,7 @@ if (typeof document !== 'undefined') {
         catatan: $('fCatatan').value.trim()
       };
       var idMap = { tInCW: 'fTInCW', tOutCW: 'fTOutCW', tInCCW: 'fTInCCW', tOutCCW: 'fTOutCCW',
-        flow: 'fFlow', pIn: 'fPIn', pOut: 'fPOut', beban: 'fBeban' };
+        flow: 'fFlow', pIn: 'fPIn', pOut: 'fPOut', pOCWP: 'fPOCWP', pCCWP: 'fPCCWP', beban: 'fBeban' };
       for (var k in idMap) {
         var v = readNumber(idMap[k]);
         if (v === null) {
@@ -371,6 +375,8 @@ if (typeof document !== 'undefined') {
       $('fFlow').value = e.flow;
       $('fPIn').value = e.pIn;
       $('fPOut').value = e.pOut;
+      $('fPOCWP').value = (e.pOCWP === undefined || e.pOCWP === null) ? '' : e.pOCWP;
+      $('fPCCWP').value = (e.pCCWP === undefined || e.pCCWP === null) ? '' : e.pCCWP;
       $('fBeban').value = e.beban;
       $('fCatatan').value = e.catatan || '';
       $('formTitle').textContent = 'Edit Entri';
@@ -422,6 +428,8 @@ if (typeof document !== 'undefined') {
           '<td>' + fmt(e.flow) + '</td>' +
           '<td>' + fmt(e.pIn) + '</td>' +
           '<td>' + fmt(e.pOut) + '</td>' +
+          '<td>' + fmt(e.pOCWP) + '</td>' +
+          '<td>' + fmt(e.pCCWP) + '</td>' +
           '<td class="derived">' + fmt(d.dP) + '</td>' +
           '<td>' + fmt(e.beban) + '</td>' +
           '<td class="status-cell"><span class="badge ' + ev.status + '">' + statusLabel[ev.status] + '</span>' + alasanHtml + catatanHtml + '</td>' +
@@ -510,6 +518,7 @@ if (typeof document !== 'undefined') {
       tInCW: 'T Inlet CW (°C)', tOutCW: 'T Outlet CW (°C)', dtCW: 'ΔT CW (°C)',
       tInCCW: 'T Inlet CCW (°C)', tOutCCW: 'T Outlet CCW (°C)', dtCCW: 'ΔT CCW (°C)',
       flow: 'Flow Rate (m3/jam)', pIn: 'Pressure Inlet (bar)', pOut: 'Pressure Outlet (bar)',
+      pOCWP: 'Pressure OCWP (bar)', pCCWP: 'Pressure CCWP (bar)',
       dP: 'ΔP (bar)', beban: 'Beban (MW)'
     };
     function paramValue(e, key) {
@@ -524,7 +533,12 @@ if (typeof document !== 'undefined') {
       var svg = $('chart');
       var key = $('chartParam').value;
       var sorted = sortEntries(entries);
-      $('chartEmpty').style.display = sorted.length >= 2 ? 'none' : '';
+      /* Entri lama yang belum punya nilai parameter ini (mis. Pressure OCWP/CCWP) dilewati dari grafik */
+      var data = sorted.filter(function (e) {
+        var v = paramValue(e, key);
+        return typeof v === 'number' && !isNaN(v);
+      });
+      $('chartEmpty').style.display = data.length >= 2 ? 'none' : '';
       while (svg.firstChild) svg.removeChild(svg.firstChild);
 
       /* Lebar grafik mengikuti lebar kartu; di layar kecil grafik dibuat lebih tinggi */
@@ -532,21 +546,21 @@ if (typeof document !== 'undefined') {
       var W = Math.max(300, wrapW);
       var narrow = W < 560;
       var H = narrow ? 360 : 300;
-      svg.style.display = sorted.length >= 2 ? '' : 'none';
-      if (sorted.length < 2) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); return; }
+      svg.style.display = data.length >= 2 ? '' : 'none';
+      if (data.length < 2) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); return; }
 
       var padL = 56, padR = 14, padT = 16, padB = narrow ? 56 : 38;
       var iw = W - padL - padR, ih = H - padT - padB;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
-      var vals = sorted.map(function (e) { return paramValue(e, key); });
+      var vals = data.map(function (e) { return paramValue(e, key); });
       var min = Math.min.apply(null, vals);
       var max = Math.max.apply(null, vals);
       if (min === max) { min -= 1; max += 1; }
       var span = max - min;
       min -= span * 0.08; max += span * 0.08;
 
-      function X(i) { return padL + (iw * i) / (sorted.length - 1); }
+      function X(i) { return padL + (iw * i) / (data.length - 1); }
       function Y(v) { return padT + ih - ((v - min) / (max - min)) * ih; }
       function el(name, attrs) {
         var n = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -567,8 +581,8 @@ if (typeof document !== 'undefined') {
       svg.appendChild(el('polyline', { points: pts, fill: 'none', stroke: '#1565a8', 'stroke-width': 2 }));
 
       var maxLabels = Math.max(2, Math.floor(iw / 80));
-      var labelStep = Math.max(1, Math.ceil(sorted.length / maxLabels));
-      sorted.forEach(function (e, i) {
+      var labelStep = Math.max(1, Math.ceil(data.length / maxLabels));
+      data.forEach(function (e, i) {
         var st = evaluasi[e.id] ? evaluasi[e.id].status : 'ok';
         var color = st === 'bad' ? '#c62828' : (st === 'warn' ? '#e6a700' : '#1565a8');
         var c = el('circle', { cx: X(i), cy: Y(paramValue(e, key)), r: st === 'ok' ? 3.5 : 5, fill: color, stroke: '#fff', 'stroke-width': 1.5 });
@@ -576,7 +590,7 @@ if (typeof document !== 'undefined') {
         title.textContent = e.tanggal + ' ' + e.waktu + ' | ' + PARAM_LABEL[key] + ': ' + fmt(paramValue(e, key)) + ' | Status: ' + statusLabel[st];
         c.appendChild(title);
         svg.appendChild(c);
-        if (i % labelStep === 0 || i === sorted.length - 1) {
+        if (i % labelStep === 0 || i === data.length - 1) {
           var labelY = H - padB + 18;
           var lAttrs = { x: X(i), y: labelY, 'text-anchor': narrow ? 'end' : 'middle', 'font-size': 12, fill: '#5a6b7a' };
           if (narrow) lAttrs.transform = 'rotate(-30 ' + X(i) + ' ' + labelY + ')';

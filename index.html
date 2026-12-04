@@ -76,6 +76,14 @@
           <input type="number" step="0.01" id="fPOut" required>
         </label>
         <label class="field">
+          <span>Pressure OCWP (bar)</span>
+          <input type="number" step="0.01" id="fPOCWP" required>
+        </label>
+        <label class="field">
+          <span>Pressure CCWP (bar)</span>
+          <input type="number" step="0.01" id="fPCCWP" required>
+        </label>
+        <label class="field">
           <span>Beban (MW)</span>
           <input type="number" step="0.1" id="fBeban" required>
         </label>
@@ -110,7 +118,7 @@
             <th class="stick stick-tanggal">Tanggal</th><th>Hari</th><th class="stick stick-waktu">Waktu</th>
             <th>T In CW</th><th>T Out CW</th><th>&Delta;T CW</th>
             <th>T In CCW</th><th>T Out CCW</th><th>&Delta;T CCW</th>
-            <th>Flow</th><th>P In</th><th>P Out</th><th>&Delta;P</th>
+            <th>Flow</th><th>P In</th><th>P Out</th><th>P OCWP</th><th>P CCWP</th><th>&Delta;P</th>
             <th>Beban</th><th>Status</th><th>Aksi</th>
           </tr>
         </thead>
@@ -136,6 +144,8 @@
           <option value="flow">Flow Rate</option>
           <option value="pIn">Pressure Inlet</option>
           <option value="pOut">Pressure Outlet</option>
+          <option value="pOCWP">Pressure OCWP</option>
+          <option value="pCCWP">Pressure CCWP</option>
           <option value="dP">&Delta;P</option>
           <option value="beban">Beban</option>
         </select>

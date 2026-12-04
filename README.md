@@ -15,7 +15,7 @@ Tanpa dependensi luar sama sekali. Cukup buka `index.html` di browser, atau saji
 
 ## Kolom yang dicatat
 
-Tanggal, Hari (otomatis dari tanggal), Waktu (08.00, 12.00, 16.00, atau jam lain), T Inlet CW, T Outlet CW, T Inlet CCW, T Outlet CCW, Flow Rate (m3/jam), Pressure Inlet (bar), Pressure Outlet (bar), Beban (MW), dan Catatan opsional.
+Tanggal, Hari (otomatis dari tanggal), Waktu (08.00, 12.00, 16.00, atau jam lain), T Inlet CW, T Outlet CW, T Inlet CCW, T Outlet CCW, Flow Rate (m3/jam), Pressure Inlet (bar), Pressure Outlet (bar), Pressure OCWP (bar), Pressure CCWP (bar), Beban (MW), dan Catatan opsional.
 
 Kolom hitungan otomatis:
 
@@ -33,7 +33,8 @@ Status **Janggal** (merah) bila salah satu terpenuhi:
 
 Status **Perlu cek** (kuning) bila:
 
-- Nilai berada di luar rentang normal pada panel Pengaturan. Nilai bawaan: suhu 15 s.d. 60 °C, flow 0 s.d. 5000 m3/jam, pressure 0 s.d. 16 bar, beban 0 s.d. 500 MW.
+- Nilai berada di luar rentang normal pada panel Pengaturan. Nilai bawaan: suhu 15 s.d. 60 °C, flow 0 s.d. 5000 m3/jam, pressure 0 s.d. 16 bar (berlaku untuk Pressure Inlet, Pressure Outlet, Pressure OCWP, dan Pressure CCWP), beban 0 s.d. 500 MW.
+- Pressure OCWP dan Pressure CCWP adalah nilai tunggal, jadi hanya diperiksa terhadap rentang normal di atas, tanpa aturan arah tekanan seperti pasangan Pressure Inlet dan Pressure Outlet.
 - Suhu atau ΔT berubah lebih dari ambang lonjakan (bawaan 8 °C) dibanding bacaan sebelumnya pada hari yang sama.
 
 Setiap entri bermasalah menampilkan alasannya dengan bahasa sederhana di kolom Status. Jumlah entri janggal dan perlu cek diringkas di bagian atas halaman.
@@ -52,3 +53,4 @@ Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Dese
 - Satu tanggal dan jam yang sama hanya boleh berisi satu entri. Untuk memperbaiki, gunakan tombol Edit pada entri tersebut.
 - Data hanya tersimpan di browser dan perangkat yang sama. Ekspor CSV secara berkala sebagai cadangan.
 - Rentang normal dan ambang lonjakan dapat diubah di panel Pengaturan dan ikut tersimpan di browser.
+- Entri lama yang tersimpan sebelum kolom Pressure OCWP dan Pressure CCWP ditambahkan tetap terbaca normal; kedua kolom itu tampil kosong (tanda strip) pada entri lama dan dapat diisi lewat tombol Edit.
