@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logsheet Cooling Water</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1>Logsheet Cooling Water</h1>
+      <p class="subtitle">Catatan operasional harian dengan pemeriksa kewajaran otomatis</p>
+    </div>
+    <div class="summary" aria-label="Ringkasan data">
+      <div class="summary-item"><span class="summary-num" id="sumTotal">0</span><span class="summary-label">Entri</span></div>
+      <div class="summary-item bad"><span class="summary-num" id="sumBad">0</span><span class="summary-label">Janggal</span></div>
+      <div class="summary-item warn"><span class="summary-num" id="sumWarn">0</span><span class="summary-label">Perlu cek</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="formCard">
+    <h2 id="formTitle">Tambah Entri</h2>
+    <form id="entryForm" novalidate>
+      <div class="grid">
+        <label class="field">
+          <span>Tanggal</span>
+          <input type="date" id="fTanggal" required>
+        </label>
+        <label class="field">
+          <span>Hari</span>
+          <input type="text" id="fHari" readonly tabindex="-1">
+        </label>
+        <label class="field">
+          <span>Waktu</span>
+          <select id="fWaktu">
+            <option value="08.00">08.00</option>
+            <option value="12.00">12.00</option>
+            <option value="16.00">16.00</option>
+            <option value="lainnya">Jam lain...</option>
+          </select>
+        </label>
+        <label class="field hidden" id="waktuLainWrap">
+          <span>Jam lain (HH.MM)</span>
+          <input type="text" id="fWaktuLain" placeholder="mis. 20.00" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>T Inlet CW (&deg;C)</span>
+          <input type="number" step="0.1" id="fTInCW" required>
+        </label>
+        <label class="field">
+          <span>T Outlet CW (&deg;C)</span>
+          <input type="number" step="0.1" id="fTOutCW" required>
+        </label>
+        <label class="field">
+          <span>T Inlet CCW (&deg;C)</span>
+          <input type="number" step="0.1" id="fTInCCW" required>
+        </label>
+        <label class="field">
+          <span>T Outlet CCW (&deg;C)</span>
+          <input type="number" step="0.1" id="fTOutCCW" required>
+        </label>
+        <label class="field">
+          <span>Flow Rate (m3/jam)</span>
+          <input type="number" step="1" id="fFlow" required>
+        </label>
+        <label class="field">
+          <span>Pressure Inlet (bar)</span>
+          <input type="number" step="0.01" id="fPIn" required>
+        </label>
+        <label class="field">
+          <span>Pressure Outlet (bar)</span>
+          <input type="number" step="0.01" id="fPOut" required>
+        </label>
+        <label class="field">
+          <span>Beban (MW)</span>
+          <input type="number" step="0.1" id="fBeban" required>
+        </label>
+        <label class="field wide">
+          <span>Catatan (opsional)</span>
+          <input type="text" id="fCatatan" placeholder="Catatan tambahan">
+        </label>
+      </div>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="btnSave">Simpan Entri</button>
+        <button type="button" class="btn" id="btnCancelEdit" hidden>Batal Edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Rekap Entri</h2>
+      <div class="toolbar">
+        <button type="button" class="btn" id="btnSample">Isi data contoh</button>
+        <button type="button" class="btn" id="btnCsv">Ekspor CSV</button>
+        <button type="button" class="btn" id="btnPrint">Cetak</button>
+        <button type="button" class="btn danger" id="btnClear">Hapus semua data</button>
+      </div>
+    </div>
+    <p class="hint">Tombol "Isi data contoh" memuat 6 entri contoh untuk mencoba pemeriksa kewajaran; sebagian contoh memang sengaja dibuat janggal. Hapus lewat "Hapus semua data" bila sudah selesai mencoba.</p>
+    <div class="table-wrap">
+      <table id="rekapTable">
+        <thead>
+          <tr>
+            <th class="stick stick-tanggal">Tanggal</th><th>Hari</th><th class="stick stick-waktu">Waktu</th>
+            <th>T In CW</th><th>T Out CW</th><th>&Delta;T CW</th>
+            <th>T In CCW</th><th>T Out CCW</th><th>&Delta;T CCW</th>
+            <th>Flow</th><th>P In</th><th>P Out</th><th>&Delta;P</th>
+            <th>Beban</th><th>Status</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="rekapBody"></tbody>
+      </table>
+      <p class="empty" id="emptyMsg">Belum ada entri. Isi formulir di atas atau muat data contoh.</p>
+    </div>
+    <p class="hint">Tabel dapat digeser ke samping untuk melihat semua kolom; kolom Tanggal dan Waktu tetap terlihat saat digeser.</p>
+  </section>
+
+  <section class="card">
+    <h2>Grafik Tren</h2>
+    <div class="chart-controls">
+      <label class="field inline">
+        <span>Parameter</span>
+        <select id="chartParam">
+          <option value="tInCW">T Inlet CW</option>
+          <option value="tOutCW">T Outlet CW</option>
+          <option value="dtCW">&Delta;T CW</option>
+          <option value="tInCCW">T Inlet CCW</option>
+          <option value="tOutCCW">T Outlet CCW</option>
+          <option value="dtCCW">&Delta;T CCW</option>
+          <option value="flow">Flow Rate</option>
+          <option value="pIn">Pressure Inlet</option>
+          <option value="pOut">Pressure Outlet</option>
+          <option value="dP">&Delta;P</option>
+          <option value="beban">Beban</option>
+        </select>
+      </label>
+    </div>
+    <div id="chartWrap" class="chart-wrap">
+      <svg id="chart" role="img" aria-label="Grafik tren parameter terpilih"></svg>
+      <p class="empty" id="chartEmpty">Grafik muncul setelah ada minimal 2 entri.</p>
+    </div>
+    <p class="hint">Titik merah menandai entri berstatus janggal, titik kuning menandai entri berstatus perlu cek.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pengaturan Rentang Normal</h2>
+    <p class="hint">Nilai di luar rentang ini ditandai kuning sebagai "perlu cek". Perubahan tersimpan otomatis di browser ini.</p>
+    <form id="settingsForm">
+      <div class="grid" id="settingsGrid"></div>
+      <label class="field">
+        <span>Ambang lonjakan suhu dan &Delta;T antar bacaan (&deg;C)</span>
+        <input type="number" step="0.5" min="0" id="sJump">
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Simpan Pengaturan</button>
+        <button type="button" class="btn" id="btnResetSettings">Kembalikan Bawaan</button>
+      </div>
+      <p class="form-ok" id="settingsOk"></p>
+    </form>
+  </section>
+
+  <section class="card print-only-note">
+    <h2>Cara Kerja Pemeriksa</h2>
+    <ul class="rules">
+      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW; Pressure Outlet sama atau lebih besar dari Pressure Inlet. Air pendingin yang keluar seharusnya lebih panas, dan tekanan keluar seharusnya lebih rendah.</li>
+      <li><strong>Perlu cek (kuning):</strong> nilai berada di luar rentang normal pada Pengaturan, atau suhu dan &Delta;T berubah lebih dari ambang lonjakan dibanding bacaan sebelumnya pada hari yang sama.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Data tersimpan hanya di browser ini (localStorage). Ekspor CSV secara berkala sebagai cadangan.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
