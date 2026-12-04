@@ -24,7 +24,7 @@ Keenam kolom pressure semuanya dalam MPa: tidak ada aturan arah tekanan (outlet 
 Kolom hitungan otomatis:
 
 - ΔT CW = T Outlet CW dikurangi T Inlet CW
-- ΔT CCW = T Outlet CCW dikurangi T Inlet CCW
+- ΔT CCW = T Inlet CCW dikurangi T Outlet CCW (CCW didinginkan di penukar panas, jadi inletnya lebih panas dari outletnya dan ΔT bernilai positif pada keadaan normal)
 
 Kedua kolom hitungan ini **disembunyikan dari tabel rekap secara bawaan** karena tidak ada pada tabel kertas aslinya. Kolomnya tidak dihapus: nilainya tetap dihitung, tetap tercantum pada ekspor CSV, dan tetap dapat dipilih sebagai parameter Grafik Tren. Untuk menampilkannya di tabel, centang **Tampilkan kolom hitungan (ΔT)** di atas tabel Rekap Entri; pilihan ini tersimpan di browser. Tampilan cetak mengikuti keadaan terakhir: bila kolom sedang disembunyikan, hasil cetak juga tidak memuatnya.
 
@@ -36,8 +36,8 @@ Meniru judul tulisan tangan yang membentang di paling bawah tabel kertas, penggu
 
 Status **Janggal** (merah) bila salah satu terpenuhi:
 
-- T Outlet CW sama atau lebih rendah dari T Inlet CW
-- T Outlet CCW sama atau lebih rendah dari T Inlet CCW
+- T Outlet CW sama atau lebih rendah dari T Inlet CW (air laut seharusnya keluar lebih hangat)
+- T Outlet CCW lebih tinggi dari T Inlet CCW (CCW seharusnya keluar lebih dingin sesudah didinginkan di penukar panas)
 
 Status **Perlu cek** (kuning) bila:
 
@@ -48,7 +48,7 @@ Setiap entri bermasalah menampilkan alasannya dengan bahasa sederhana di kolom S
 
 ## Data contoh
 
-Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Desember 2026). Sebagian contoh memang sengaja dibuat janggal atau melonjak supaya pemeriksa terlihat bekerja: satu entri dengan T Outlet CW lebih rendah dari inlet, satu entri dengan T Outlet CCW lebih rendah dari inlet, dan satu entri dengan lonjakan suhu. Nilai pressure contoh berada pada skala MPa (sekitar 0,25 s.d. 0,45), dengan outlet sedikit di bawah inlet. Data contoh adalah data rekaan untuk uji coba, bukan data operasional. Gunakan tombol **Hapus semua data** untuk membersihkannya sebelum mulai mencatat data sungguhan.
+Tombol **Isi data contoh** memuat 6 entri contoh (tanggal 30 November dan 1 Desember 2026). Sebagian contoh memang sengaja dibuat janggal atau melonjak supaya pemeriksa terlihat bekerja: satu entri dengan T Outlet CW lebih rendah dari inlet, satu entri dengan T Outlet CCW lebih tinggi dari inlet, dan satu entri dengan lonjakan suhu. Nilai pressure contoh berada pada skala MPa (sekitar 0,25 s.d. 0,45), dengan outlet sedikit di bawah inlet. Data contoh adalah data rekaan untuk uji coba, bukan data operasional. Gunakan tombol **Hapus semua data** untuk membersihkannya sebelum mulai mencatat data sungguhan.
 
 ## Ekspor dan cetak
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logsheet Cooling Water</title>
-<link rel="stylesheet" href="styles.css?v=20261204-4">
+<link rel="stylesheet" href="styles.css?v=20261204-5">
 </head>
 <body>
 <header class="app-header">
@@ -196,7 +196,7 @@
   <section class="card print-only-note">
     <h2>Cara Kerja Pemeriksa</h2>
     <ul class="rules">
-      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW; T Outlet CCW tidak lebih tinggi dari T Inlet CCW. Air pendingin yang keluar seharusnya lebih panas.</li>
+      <li><strong>Janggal (merah):</strong> T Outlet CW tidak lebih tinggi dari T Inlet CW (air laut seharusnya keluar lebih hangat); T Outlet CCW lebih tinggi dari T Inlet CCW (CCW seharusnya keluar lebih dingin sesudah didinginkan di penukar panas).</li>
       <li><strong>Perlu cek (kuning):</strong> nilai berada di luar rentang normal pada Pengaturan, atau suhu dan &Delta;T berubah lebih dari ambang lonjakan dibanding bacaan sebelumnya pada hari yang sama.</li>
       <li><strong>Pressure:</strong> ada enam kolom pressure (Pressure Air Laut, Pressure Inlet Air Laut, Pressure Outlet Air Laut, Pressure Air Demin, Pressure Inlet Air Demin, Pressure Outlet Air Demin), semuanya dalam MPa. Keenamnya hanya diperiksa terhadap rentang normal; tidak ada aturan arah untuk pressure, jadi outlet yang lebih tinggi dari inlet tidak ditandai merah.</li>
     </ul>
@@ -207,6 +207,6 @@
   <p>Data tersimpan hanya di browser ini (localStorage). Ekspor CSV secara berkala sebagai cadangan.</p>
 </footer>
 
-<script src="app.js?v=20261204-4"></script>
+<script src="app.js?v=20261204-5"></script>
 </body>
 </html>

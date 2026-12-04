@@ -48,7 +48,7 @@ function round2(n) {
 function computeDerived(e) {
   return {
     dtCW: round2(e.tOutCW - e.tInCW),
-    dtCCW: round2(e.tOutCCW - e.tInCCW)
+    dtCCW: round2(e.tInCCW - e.tOutCCW)
   };
 }
 
@@ -116,8 +116,8 @@ function validateEntry(e, settings, prev) {
   if (e.tOutCW <= e.tInCW) {
     reasonsBad.push('T Outlet CW (' + fmt(e.tOutCW) + ' °C) tidak lebih tinggi dari T Inlet CW (' + fmt(e.tInCW) + ' °C). Air keluar seharusnya lebih panas.');
   }
-  if (e.tOutCCW <= e.tInCCW) {
-    reasonsBad.push('T Outlet CCW (' + fmt(e.tOutCCW) + ' °C) tidak lebih tinggi dari T Inlet CCW (' + fmt(e.tInCCW) + ' °C). Air keluar seharusnya lebih panas.');
+  if (e.tOutCCW > e.tInCCW) {
+    reasonsBad.push('T Outlet CCW (' + fmt(e.tOutCCW) + ' °C) lebih tinggi dari T Inlet CCW (' + fmt(e.tInCCW) + ' °C). CCW seharusnya keluar lebih dingin sesudah didinginkan di penukar panas.');
   }
   NUM_FIELDS.forEach(function (f) {
     var r = settings.ranges[f.key];
@@ -183,12 +183,12 @@ function sampleEntries() {
   var senin = '2026-11-30';
   var selasa = '2026-12-01';
   return [
-    ent('contoh-1', senin, '08.00', 29.5, 37.0, 31.0, 38.5, 1200, 0.44, 0.44, 0.38, 210, 0.36, 0.36, 0.30, 'Contoh: bacaan normal'),
-    ent('contoh-2', senin, '12.00', 30.0, 36.5, 31.5, 39.0, 1180, 0.42, 0.42, 0.36, 225, 0.34, 0.34, 0.29, 'Contoh: bacaan normal'),
-    ent('contoh-3', senin, '16.00', 30.2, 29.8, 31.2, 38.0, 1210, 0.45, 0.45, 0.39, 218, 0.37, 0.37, 0.31, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
-    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 36.0, 35.0, 1195, 0.38, 0.38, 0.33, 205, 0.30, 0.30, 0.25, 'Contoh: sengaja janggal, T Outlet CCW lebih rendah dari inlet'),
-    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 33.0, 41.0, 1150, 0.40, 0.40, 0.35, 240, 0.32, 0.32, 0.27, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
-    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 31.4, 37.0, 1205, 0.44, 0.44, 0.38, 230, 0.36, 0.36, 0.30, 'Contoh: bacaan normal')
+    ent('contoh-1', senin, '08.00', 29.5, 37.0, 39.0, 34.0, 1200, 0.44, 0.44, 0.38, 210, 0.36, 0.36, 0.30, 'Contoh: bacaan normal'),
+    ent('contoh-2', senin, '12.00', 30.0, 36.5, 39.5, 34.5, 1180, 0.42, 0.42, 0.36, 225, 0.34, 0.34, 0.29, 'Contoh: bacaan normal'),
+    ent('contoh-3', senin, '16.00', 30.2, 29.8, 39.2, 34.2, 1210, 0.45, 0.45, 0.39, 218, 0.37, 0.37, 0.31, 'Contoh: sengaja janggal, T Outlet CW lebih rendah dari inlet'),
+    ent('contoh-4', selasa, '08.00', 29.8, 37.4, 36.0, 38.0, 1195, 0.38, 0.38, 0.33, 205, 0.30, 0.30, 0.25, 'Contoh: sengaja janggal, T Outlet CCW lebih tinggi dari inlet'),
+    ent('contoh-5', selasa, '16.00', 44.0, 52.0, 41.0, 35.0, 1150, 0.40, 0.40, 0.35, 240, 0.32, 0.32, 0.27, 'Contoh: sengaja lonjakan suhu dari bacaan sebelumnya'),
+    ent('contoh-6', selasa, '12.00', 30.5, 38.1, 39.4, 34.4, 1205, 0.44, 0.44, 0.38, 230, 0.36, 0.36, 0.30, 'Contoh: bacaan normal')
   ];
 }
 
